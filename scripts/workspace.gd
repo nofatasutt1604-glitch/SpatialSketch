@@ -1,10 +1,13 @@
 extends Node3D
-## Early cross-platform 3D drawing workspace.
-## Mouse input is used on desktop; touch input is supported on Android.
+## Finger-first 3D drawing workspace.
+## Android: one finger draws; two fingers pan and zoom the camera.
+## Desktop: left mouse draws, right mouse orbits, middle mouse pans.
 
 const GRID_EXTENT := 20.0
 const GRID_STEP := 1.0
 const STROKE_RADIUS := 0.018
+const MIN_TOUCH_ZOOM_DISTANCE := 2.0
+const MAX_TOUCH_ZOOM_DISTANCE := 60.0
 
 var camera: Camera3D
 var grid_root: Node3D
@@ -15,6 +18,9 @@ var active_mesh_instance: MeshInstance3D
 var orbiting := false
 var panning := false
 var last_pointer := Vector2.ZERO
+var touch_points: Dictionary = {}
+var previous_touch_centroid := Vector2.ZERO
+var previous_touch_distance := 0.0
 var orbit_yaw := 0.65
 var orbit_pitch := -0.55
 var camera_distance := 15.0
@@ -87,7 +93,7 @@ func _add_axis(direction: Vector3, color: Color) -> void:
 
 func _update_camera() -> void:
     orbit_pitch = clamp(orbit_pitch, -1.45, -0.08)
-    camera_distance = clamp(camera_distance, 2.0, 60.0)
+    camera_distance = clamp(camera_distance, MIN_TOUCH_ZOOM_DISTANCE, MAX_TOUCH_ZOOM_DISTANCE)
     var offset := Vector3(
         sin(orbit_yaw) * cos(orbit_pitch),
         -sin(orbit_pitch),
@@ -103,15 +109,10 @@ func _unhandled_input(event: InputEvent) -> void:
     elif event is InputEventMouseMotion:
         _handle_pointer_motion(event.position, event.relative)
     elif event is InputEventScreenTouch:
-        if event.pressed:
-            last_pointer = event.position
-            _begin_stroke(event.position)
-        else:
-            _finish_stroke()
+        _handle_screen_touch(event)
     elif event is InputEventScreenDrag:
-        _handle_touch_drag(event.position, event.relative)
+        _handle_screen_drag(event)
     elif event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE:
-        drawing = false
         _finish_stroke()
 
 
@@ -147,12 +148,67 @@ func _handle_pointer_motion(position: Vector2, relative: Vector2) -> void:
     last_pointer = position
 
 
-func _handle_touch_drag(position: Vector2, relative: Vector2) -> void:
-    # One-finger touch draws. Multi-touch gesture navigation will be added
-    # in the dedicated gesture controller milestone.
-    if drawing:
-        _append_stroke_point(position)
-    last_pointer = position
+func _handle_screen_touch(event: InputEventScreenTouch) -> void:
+    if event.pressed:
+        touch_points[event.index] = event.position
+        if touch_points.size() == 1:
+            _begin_stroke(event.position)
+        elif touch_points.size() == 2:
+            # A second finger changes the gesture from drawing to navigation.
+            _finish_stroke()
+            _reset_two_finger_gesture()
+        else:
+            _finish_stroke()
+    else:
+        touch_points.erase(event.index)
+        _finish_stroke()
+        if touch_points.size() == 2:
+            _reset_two_finger_gesture()
+
+
+func _handle_screen_drag(event: InputEventScreenDrag) -> void:
+    if not touch_points.has(event.index):
+        return
+
+    if touch_points.size() == 1:
+        touch_points[event.index] = event.position
+        if drawing:
+            _append_stroke_point(event.position)
+    elif touch_points.size() == 2:
+        var old_centroid := _touch_centroid()
+        var old_distance := _touch_distance()
+        touch_points[event.index] = event.position
+        var new_centroid := _touch_centroid()
+        var new_distance := _touch_distance()
+
+        _pan_camera(new_centroid - old_centroid)
+        if old_distance > 0.0 and new_distance > 0.0:
+            camera_distance *= old_distance / new_distance
+            _update_camera()
+        previous_touch_centroid = new_centroid
+        previous_touch_distance = new_distance
+    else:
+        touch_points[event.index] = event.position
+
+
+func _reset_two_finger_gesture() -> void:
+    if touch_points.size() == 2:
+        previous_touch_centroid = _touch_centroid()
+        previous_touch_distance = _touch_distance()
+
+
+func _touch_centroid() -> Vector2:
+    var points: Array = touch_points.values()
+    if points.size() < 2:
+        return Vector2.ZERO
+    return (points[0] + points[1]) * 0.5
+
+
+func _touch_distance() -> float:
+    var points: Array = touch_points.values()
+    if points.size() < 2:
+        return 0.0
+    return points[0].distance_to(points[1])
 
 
 func _pan_camera(relative: Vector2) -> void:
