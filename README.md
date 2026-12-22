@@ -1,28 +1,39 @@
 # SpatialSketch
 
-A native 3D drawing studio for iPadOS and iOS.
+An independent 3D drawing application inspired by the spatial drawing workflow of Feather 3D.
+
+## Target platforms
+- Android phones and tablets
+- Desktop: Windows and Linux (macOS is intentionally out of scope)
+
+Apple platforms (iOS, iPadOS, and macOS) are not project targets.
 
 ## Technology
-- Swift and SwiftUI for the app interface
-- UIKit for precise touch and Apple Pencil input
-- Metal and MetalKit for real-time 3D rendering
-- RealityKit / ARKit planned for later spatial and AR features
-- XcodeGen project specification
+- Godot 4.x and GDScript
+- Godot 3D renderer for the workspace, camera, guides, and geometry
+- Android touch input and desktop mouse/keyboard input
+- Android stylus pressure support will be added through a platform input adapter after device testing
 
-## Initial milestone
-1. Native app shell for iPhone and iPad
-2. MetalKit-backed workspace
-3. 3D coordinate grid and perspective camera
-4. Editable 3D stroke model and touch input
-5. Adaptive interface
+## Current foundation
+- Cross-platform Godot project structure
+- 3D perspective camera and orbit/pan/zoom controls
+- World grid and XYZ axes
+- Initial freehand stroke prototype on the ground plane
+- Touch and mouse input paths
 
-## Build
-Requires macOS, Xcode 15+, and XcodeGen.
+## Open the project
+Install Godot 4.x, clone this repository, then import the folder containing `project.godot`.
 
-```sh
-brew install xcodegen
-xcodegen generate
-open SpatialSketch.xcodeproj
-```
+Run the main scene with F6/F5 or export an Android/Windows/Linux build using Godot's export templates.
 
-The repository source is not yet device-tested. Build and signing must be performed using Xcode or a compatible macOS CI service.
+## Roadmap
+1. Stabilize viewport navigation and 3D stroke input
+2. Brush engine: size, color, opacity, smoothing, pressure response
+3. 3D guides, drawing planes, symmetry, and transforms
+4. Selection, layers, undo/redo, and project serialization
+5. Liquify-like spatial deformation and advanced tools
+6. Export formats and asset interchange
+7. Android and desktop UX, performance, and release testing
+
+## Important
+This is an independent implementation. It does not include Feather's proprietary source code, assets, or branding. The current repository is an early prototype and has not yet been built or tested on physical Android or desktop devices.
