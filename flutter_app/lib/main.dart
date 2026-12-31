@@ -126,7 +126,7 @@ class _WorkspacePageState extends State<WorkspacePage> {
     if(a.length<3)return List.of(a);
     final out=<V3>[a.first];
     for(var i=0;i<a.length-1;i++){
-      final p0=a[math.max(0,i)], p1=a[i], p2=a[i+1], p3=a[math.min(a.length-1,i+2)];
+      final p0=a[math.max(0,i).toInt()], p1=a[i], p2=a[i+1], p3=a[math.min(a.length-1,i+2).toInt()];
       for(var n=1;n<=5;n++){
         final t=n/5,t2=t*t,t3=t2*t;
         double c(double a0,double a1,double a2,double a3)=>.5*((2*a1)+(-a0+a2)*t+(2*a0-5*a1+4*a2-a3)*t2+(-a0+3*a1-3*a2+a3)*t3);
@@ -142,8 +142,8 @@ class _WorkspacePageState extends State<WorkspacePage> {
     }
     active=[];
   }
-  void undo(){if(strokes.isNotEmpty)setState(()=>{redoStack.add(strokes.removeLast());dirty=true;});}
-  void redo(){if(redoStack.isNotEmpty)setState(()=>{strokes.add(redoStack.removeLast());dirty=true;});}
+  void undo(){if(strokes.isNotEmpty)setState((){redoStack.add(strokes.removeLast());dirty=true;});}
+  void redo(){if(redoStack.isNotEmpty)setState((){strokes.add(redoStack.removeLast());dirty=true;});}
 
   Future<void> save() async {
     try{
@@ -192,7 +192,7 @@ class _WorkspacePageState extends State<WorkspacePage> {
   Widget properties()=>Container(width:190,padding:const EdgeInsets.all(14),decoration:BoxDecoration(color:panel,borderRadius:BorderRadius.circular(16),border:Border.all(color:Colors.white10)),child:Column(mainAxisSize:MainAxisSize.min,crossAxisAlignment:CrossAxisAlignment.start,children:[
     const Text('BRUSH',style:TextStyle(fontSize:11,letterSpacing:1.4,color:Colors.white60)),const SizedBox(height:10),Text('Size \${brush.toStringAsFixed(1)}'),Slider(value:brush,min:1,max:12,onChanged:(v)=>setState(()=>brush=v)),
     const SizedBox(height:8),const Text('COLOR',style:TextStyle(fontSize:11,letterSpacing:1.4,color:Colors.white60)),const SizedBox(height:10),palette(),
-    const SizedBox(height:16),OutlinedButton.icon(onPressed:()=>setState(()=>{camera.yaw=.65;camera.pitch=.72;camera.distance=15;camera.target=const V3(0,0,0);}),icon:const Icon(Icons.center_focus_strong,size:16),label:const Text('Reset camera'))
+    const SizedBox(height:16),OutlinedButton.icon(onPressed:()=>setState((){camera.yaw=.65;camera.pitch=.72;camera.distance=15;camera.target=const V3(0,0,0);}),icon:const Icon(Icons.center_focus_strong,size:16),label:const Text('Reset camera'))
   ]));
   Widget topBar()=>Container(height:56,padding:const EdgeInsets.symmetric(horizontal:12),decoration:const BoxDecoration(color:panel,border:Border(bottom:BorderSide(color:Colors.white10))),child:Row(children:[
     const Icon(Icons.view_in_ar,color:purple),const SizedBox(width:8),Expanded(child:GestureDetector(onTap:rename,child:Text(projectName,maxLines:1,overflow:TextOverflow.ellipsis,style:const TextStyle(fontWeight:FontWeight.w700)))),
