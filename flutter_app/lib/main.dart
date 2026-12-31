@@ -199,6 +199,22 @@ class _WorkspacePageState extends State<WorkspacePage> {
     IconButton(tooltip:'Undo',onPressed:undo,icon:const Icon(Icons.undo)),IconButton(tooltip:'Redo',onPressed:redo,icon:const Icon(Icons.redo)),IconButton(tooltip:'Open',onPressed:load,icon:const Icon(Icons.folder_open)),IconButton(tooltip:'Save',onPressed:save,icon:Icon(Icons.save,color:dirty?teal:Colors.white70))
   ]));
   Widget mobileColor()=>PopupMenuButton<Color>(tooltip:'Brush color',color:panel,onSelected:(c)=>setState(()=>color=c),itemBuilder:(context)=>colors.map((c)=>PopupMenuItem(value:c,child:Row(children:[CircleAvatar(radius:10,backgroundColor:c),const SizedBox(width:10),Text('#${c.toARGB32().toRadixString(16).substring(2).toUpperCase()}')]))).toList(),child:Container(width:44,height:44,decoration:BoxDecoration(color:panel,borderRadius:BorderRadius.circular(13),border:Border.all(color:Colors.white24)),child:Icon(Icons.palette_outlined,color:color)));
+  Widget mobileBrush()=>IconButton.filledTonal(
+    tooltip:'Brush size',
+    style:IconButton.styleFrom(backgroundColor:panel,foregroundColor:Colors.white,minimumSize:const Size(44,44)),
+    onPressed:()=>showModalBottomSheet<void>(
+      context:context,backgroundColor:panel,
+      builder:(context)=>StatefulBuilder(builder:(context,update)=>SafeArea(
+        child:Padding(padding:const EdgeInsets.all(20),child:Column(mainAxisSize:MainAxisSize.min,crossAxisAlignment:CrossAxisAlignment.start,children:[
+          Text('Brush size  ${brush.toStringAsFixed(1)}'),
+          Slider(value:brush,min:1,max:12,onChanged:(v){setState(()=>brush=v);update((){});}),
+          const SizedBox(height:8),
+          const Text('Two fingers: pan and zoom  •  Select Orbit to rotate'),
+        ])),
+      )),
+    ),
+    icon:const Icon(Icons.line_weight_rounded),
+  );
   Widget viewport()=>LayoutBuilder(builder:(context,c){
     final size=Size(c.maxWidth,c.maxHeight);
     return GestureDetector(behavior:HitTestBehavior.opaque,onScaleStart:(d)=>start(d,size),onScaleUpdate:(d)=>update(d,size),onScaleEnd:end,child:CustomPaint(size:Size.infinite,painter:ViewportPainter(camera:camera,strokes:strokes,active:active,color:color,width:brush)));
@@ -210,8 +226,8 @@ class _WorkspacePageState extends State<WorkspacePage> {
       topBar(),
       Expanded(child:wide?Row(children:[Padding(padding:const EdgeInsets.all(10),child:toolStrip(vertical:true)),Expanded(child:viewport()),Padding(padding:const EdgeInsets.all(10),child:properties())]):Stack(children:[
         Positioned.fill(child:viewport()),
-        Positioned(left:10,top:10,child:toolStrip(vertical:true)),
         Positioned(right:10,top:10,child:mobileColor()),
+        Positioned(right:10,top:62,child:mobileBrush()),
         Positioned(left:0,right:0,bottom:10,child:Center(child:toolStrip()))
       ])),
       if(!wide)Container(height:46,padding:const EdgeInsets.symmetric(horizontal:14),color:panel,child:Row(children:[
