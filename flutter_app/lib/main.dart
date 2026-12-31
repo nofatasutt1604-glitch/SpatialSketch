@@ -126,7 +126,7 @@ class _WorkspacePageState extends State<WorkspacePage> {
     if(a.length<3)return List.of(a);
     final out=<V3>[a.first];
     for(var i=0;i<a.length-1;i++){
-      final p0=a[math.max(0,i).toInt()], p1=a[i], p2=a[i+1], p3=a[math.min(a.length-1,i+2).toInt()];
+      final p0=a[math.max(0,i-1).toInt()], p1=a[i], p2=a[i+1], p3=a[math.min(a.length-1,i+2).toInt()];
       for(var n=1;n<=5;n++){
         final t=n/5,t2=t*t,t3=t2*t;
         double c(double a0,double a1,double a2,double a3)=>.5*((2*a1)+(-a0+a2)*t+(2*a0-5*a1+4*a2-a3)*t2+(-a0+3*a1-3*a2+a3)*t3);
@@ -148,18 +148,18 @@ class _WorkspacePageState extends State<WorkspacePage> {
   Future<void> save() async {
     try{
       final dir=await getApplicationDocumentsDirectory();
-      final folder=Directory('\${dir.path}/SpatialSketch');await folder.create(recursive:true);
+      final folder=Directory('${dir.path}/SpatialSketch');await folder.create(recursive:true);
       final safe=projectName.replaceAll(RegExp(r'[^a-zA-Z0-9_-]'),'_');
-      final file=File('\${folder.path}/$safe.spatial.json');
+      final file=File('${folder.path}/$safe.spatial.json');
       final data={'format':'spatial-sketch','version':1,'name':projectName,'camera':{'yaw':camera.yaw,'pitch':camera.pitch,'distance':camera.distance,'target':camera.target.toJson()},'strokes':strokes.map((s)=>s.toJson()).toList()};
       await file.writeAsString(const JsonEncoder.withIndent('  ').convert(data));
       setState(()=>dirty=false);
-      if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('Saved: \${file.path}')));
+      if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('Saved: ${file.path}')));
     }catch(e){if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('Save failed: $e')));}
   }
   Future<void> load() async {
     try{
-      final dir=await getApplicationDocumentsDirectory(), folder=Directory('\${dir.path}/SpatialSketch');
+      final dir=await getApplicationDocumentsDirectory(), folder=Directory('${dir.path}/SpatialSketch');
       if(!await folder.exists())return;
       final files=folder.listSync().whereType<File>().where((f)=>f.path.endsWith('.spatial.json')).toList()..sort((a,b)=>b.lastModifiedSync().compareTo(a.lastModifiedSync()));
       if(files.isEmpty){if(mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('No saved projects yet')));return;}
@@ -190,7 +190,7 @@ class _WorkspacePageState extends State<WorkspacePage> {
   }
   Widget palette()=>Wrap(spacing:9,runSpacing:9,children:colors.map((c)=>GestureDetector(onTap:()=>setState(()=>color=c),child:Container(width:27,height:27,decoration:BoxDecoration(color:c,shape:BoxShape.circle,border:Border.all(color:c==color?Colors.white:Colors.white24,width:c==color?3:1))))).toList());
   Widget properties()=>Container(width:190,padding:const EdgeInsets.all(14),decoration:BoxDecoration(color:panel,borderRadius:BorderRadius.circular(16),border:Border.all(color:Colors.white10)),child:Column(mainAxisSize:MainAxisSize.min,crossAxisAlignment:CrossAxisAlignment.start,children:[
-    const Text('BRUSH',style:TextStyle(fontSize:11,letterSpacing:1.4,color:Colors.white60)),const SizedBox(height:10),Text('Size \${brush.toStringAsFixed(1)}'),Slider(value:brush,min:1,max:12,onChanged:(v)=>setState(()=>brush=v)),
+    const Text('BRUSH',style:TextStyle(fontSize:11,letterSpacing:1.4,color:Colors.white60)),const SizedBox(height:10),Text('Size ${brush.toStringAsFixed(1)}'),Slider(value:brush,min:1,max:12,onChanged:(v)=>setState(()=>brush=v)),
     const SizedBox(height:8),const Text('COLOR',style:TextStyle(fontSize:11,letterSpacing:1.4,color:Colors.white60)),const SizedBox(height:10),palette(),
     const SizedBox(height:16),OutlinedButton.icon(onPressed:()=>setState((){camera.yaw=.65;camera.pitch=.72;camera.distance=15;camera.target=const V3(0,0,0);}),icon:const Icon(Icons.center_focus_strong,size:16),label:const Text('Reset camera'))
   ]));
@@ -198,7 +198,7 @@ class _WorkspacePageState extends State<WorkspacePage> {
     const Icon(Icons.view_in_ar,color:purple),const SizedBox(width:8),Expanded(child:GestureDetector(onTap:rename,child:Text(projectName,maxLines:1,overflow:TextOverflow.ellipsis,style:const TextStyle(fontWeight:FontWeight.w700)))),
     IconButton(tooltip:'Undo',onPressed:undo,icon:const Icon(Icons.undo)),IconButton(tooltip:'Redo',onPressed:redo,icon:const Icon(Icons.redo)),IconButton(tooltip:'Open',onPressed:load,icon:const Icon(Icons.folder_open)),IconButton(tooltip:'Save',onPressed:save,icon:Icon(Icons.save,color:dirty?teal:Colors.white70))
   ]));
-  Widget mobileColor()=>PopupMenuButton<Color>(tooltip:'Brush color',color:panel,onSelected:(c)=>setState(()=>color=c),itemBuilder:(context)=>colors.map((c)=>PopupMenuItem(value:c,child:Row(children:[CircleAvatar(radius:10,backgroundColor:c),const SizedBox(width:10),Text('#\${c.toARGB32().toRadixString(16).substring(2).toUpperCase()}')]))).toList(),child:Container(width:44,height:44,decoration:BoxDecoration(color:panel,borderRadius:BorderRadius.circular(13),border:Border.all(color:Colors.white24)),child:Icon(Icons.palette_outlined,color:color)));
+  Widget mobileColor()=>PopupMenuButton<Color>(tooltip:'Brush color',color:panel,onSelected:(c)=>setState(()=>color=c),itemBuilder:(context)=>colors.map((c)=>PopupMenuItem(value:c,child:Row(children:[CircleAvatar(radius:10,backgroundColor:c),const SizedBox(width:10),Text('#${c.toARGB32().toRadixString(16).substring(2).toUpperCase()}')]))).toList(),child:Container(width:44,height:44,decoration:BoxDecoration(color:panel,borderRadius:BorderRadius.circular(13),border:Border.all(color:Colors.white24)),child:Icon(Icons.palette_outlined,color:color)));
   Widget viewport()=>LayoutBuilder(builder:(context,c){
     final size=Size(c.maxWidth,c.maxHeight);
     return GestureDetector(behavior:HitTestBehavior.opaque,onScaleStart:(d)=>start(d,size),onScaleUpdate:(d)=>update(d,size),onScaleEnd:end,child:CustomPaint(size:Size.infinite,painter:ViewportPainter(camera:camera,strokes:strokes,active:active,color:color,width:brush)));
@@ -215,7 +215,7 @@ class _WorkspacePageState extends State<WorkspacePage> {
         Positioned(left:0,right:0,bottom:10,child:Center(child:toolStrip()))
       ])),
       if(!wide)Container(height:46,padding:const EdgeInsets.symmetric(horizontal:14),color:panel,child:Row(children:[
-        Text(tool.name.toUpperCase(),style:const TextStyle(fontSize:11,letterSpacing:1.2,color:teal)),const Spacer(),Text('\${strokes.length} strokes',style:const TextStyle(color:Colors.white60,fontSize:12)),const SizedBox(width:12),
+        Text(tool.name.toUpperCase(),style:const TextStyle(fontSize:11,letterSpacing:1.2,color:teal)),const Spacer(),Text('${strokes.length} strokes',style:const TextStyle(color:Colors.white60,fontSize:12)),const SizedBox(width:12),
         IconButton(visualDensity:VisualDensity.compact,onPressed:()=>setState(()=>camera.zoom(1.12)),icon:const Icon(Icons.add_circle_outline,size:19)),
         IconButton(visualDensity:VisualDensity.compact,onPressed:()=>setState(()=>camera.zoom(.9)),icon:const Icon(Icons.remove_circle_outline,size:19))
       ]))
